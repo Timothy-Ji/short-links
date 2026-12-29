@@ -1,5 +1,17 @@
+export type Link = { slug: string; url: string; createdAt: string };
+
+type ListLinksResponse = { links: Link[] };
 type CreateLinkResponse = { shortUrl: string };
 type ErrorResponse = { error: { code: string; message: string } };
+
+/** Returns all links. Throws with a readable message on failure. */
+export async function listLinks(): Promise<Link[]> {
+  const response = await fetch("/admin/api/links");
+  await throwIfError(response);
+
+  const { links }: ListLinksResponse = await response.json();
+  return links;
+}
 
 /** Creates a short link and returns its URL. Throws with a readable message on failure. */
 export async function createLink(slug: string, url: string): Promise<string> {
@@ -8,12 +20,15 @@ export async function createLink(slug: string, url: string): Promise<string> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ slug, url }),
   });
-
-  if (!response.ok) {
-    const { error }: ErrorResponse = await response.json();
-    throw new Error(error.message);
-  }
+  await throwIfError(response);
 
   const { shortUrl }: CreateLinkResponse = await response.json();
   return shortUrl;
+}
+
+async function throwIfError(response: Response): Promise<void> {
+  if (response.ok) return;
+
+  const { error }: ErrorResponse = await response.json();
+  throw new Error(error.message);
 }

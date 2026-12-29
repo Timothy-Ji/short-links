@@ -1,11 +1,20 @@
-import { useState, type FormEvent } from "react";
-import { createLink } from "./api";
+import { useEffect, useState, type FormEvent } from "react";
+import { createLink, listLinks, type Link } from "./api";
 import { ShortLink } from "./ShortLink";
 
 export function App() {
+  const [links, setLinks] = useState<Link[]>([]);
   const [shortUrl, setShortUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    listLinks().then(setLinks, showError);
+  }, []);
+
+  function showError(error: unknown) {
+    setError(error instanceof Error ? error.message : "Something went wrong");
+  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -18,8 +27,9 @@ export function App() {
     try {
       setShortUrl(await createLink(String(data.get("slug")), String(data.get("url"))));
       form.reset();
+      setLinks(await listLinks());
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Something went wrong");
+      showError(error);
     } finally {
       setIsSaving(false);
     }
@@ -41,6 +51,13 @@ export function App() {
       </form>
       {error && <p role="alert">{error}</p>}
       {shortUrl && <ShortLink key={shortUrl} url={shortUrl} />}
+      <ul>
+        {links.map((link) => (
+          <li key={link.slug}>
+            /{link.slug} → <a href={link.url}>{link.url}</a>
+          </li>
+        ))}
+      </ul>
     </main>
   );
 }
