@@ -17,11 +17,7 @@ export default {
 async function handleRequest(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
 
-  if (request.method === "GET" && pathname === "/api/health") {
-    return Response.json({ ok: true });
-  }
-
-  if (request.method === "POST" && pathname === "/api/links") {
+  if (request.method === "POST" && pathname === "/admin/api/links") {
     return handleCreateLink(request, env);
   }
 

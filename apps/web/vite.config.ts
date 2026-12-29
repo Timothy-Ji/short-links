@@ -3,7 +3,8 @@ import { defineConfig } from "vite";
 
 export default defineConfig({
   plugins: [react()],
+  build: { rolldownOptions: { input: "admin.html" } },
   server: {
-    proxy: { "/api": "http://localhost:8787" },
+    proxy: { "/admin/api": "http://localhost:8787" },
   },
 });
