@@ -1,0 +1,15 @@
+const MAX_URL_LENGTH = 2048;
+const SLUG_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
+
+/** Returns the normalized URL, or null if it is not a valid http(s) URL. */
+export function parseHttpUrl(value: unknown): string | null {
+  if (typeof value !== "string" || value.length > MAX_URL_LENGTH) return null;
+
+  const url = URL.parse(value);
+  const isHttp = url?.protocol === "http:" || url?.protocol === "https:";
+  return url && isHttp ? url.href : null;
+}
+
+export function isValidSlug(value: unknown): value is string {
+  return typeof value === "string" && SLUG_PATTERN.test(value);
+}
