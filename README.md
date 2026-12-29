@@ -10,4 +10,6 @@ npm run typecheck
 npm run deploy     # needs `npx wrangler login` first
 ```
 
+Links are stored in D1. `npm run dev` applies new files in `apps/worker/migrations` to the local database.
+
 In dev, Vite proxies `/admin/api/*` to the Worker. In production, one Worker serves both.

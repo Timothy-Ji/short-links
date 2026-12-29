@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev --port 8787",
+    "dev": "npm run migrate:local && wrangler dev --port 8787",
+    "migrate:local": "wrangler d1 migrations apply SHORT_LINKS --local --force",
     "typecheck": "wrangler types && tsc",
     "deploy": "wrangler deploy"
   },

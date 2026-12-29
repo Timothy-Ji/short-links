@@ -5,5 +5,5 @@
   "compatibility_date": "2026-12-01",
   // Serves the built frontend. Requests that match no file go to the Worker.
   "assets": { "directory": "../web/dist" },
-  "kv_namespaces": [{ "binding": "SHORT_LINKS" }]
+  "d1_databases": [{ "binding": "SHORT_LINKS", "database_name": "short-links" }]
 }
