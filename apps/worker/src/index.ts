@@ -1,5 +1,5 @@
 import { errorResponse } from "./errors";
-import { createLink } from "./links";
+import { createLink, getLink } from "./links";
 import { isReservedSlug } from "./reserved-slugs";
 import { isValidSlug, parseHttpUrl } from "./validation";
 
@@ -25,6 +25,11 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     return handleCreateLink(request, env);
   }
 
+  const slug = pathname.slice(1);
+  if (request.method === "GET" && isValidSlug(slug)) {
+    return handleRedirect(slug, env);
+  }
+
   return errorResponse("not_found");
 }
 
@@ -44,11 +49,16 @@ async function handleCreateLink(request: Request, env: Env): Promise<Response> {
     return errorResponse("invalid_url");
   }
 
-  const created = await createLink(env.LINKS, slug, url);
+  const created = await createLink(env.SHORT_LINKS, slug, url);
   if (!created) {
     return errorResponse("slug_taken");
   }
 
   const shortUrl = new URL(`/${slug}`, request.url).href;
   return Response.json({ shortUrl }, { status: 201 });
+}
+
+async function handleRedirect(slug: string, env: Env): Promise<Response> {
+  const url = await getLink(env.SHORT_LINKS, slug);
+  return url ? Response.redirect(url, 302) : errorResponse("not_found");
 }
