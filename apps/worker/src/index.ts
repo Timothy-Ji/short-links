@@ -1,5 +1,5 @@
 import { errorResponse } from "./errors";
-import { createLink, getLink } from "./links";
+import { createLink, getLink, listLinks } from "./links";
 import { isReservedSlug } from "./reserved-slugs";
 import { isValidSlug, parseHttpUrl } from "./validation";
 
@@ -16,6 +16,10 @@ export default {
 
 async function handleRequest(request: Request, env: Env): Promise<Response> {
   const { pathname } = new URL(request.url);
+
+  if (request.method === "GET" && pathname === "/admin/api/links") {
+    return Response.json({ links: await listLinks(env.SHORT_LINKS) });
+  }
 
   if (request.method === "POST" && pathname === "/admin/api/links") {
     return handleCreateLink(request, env);

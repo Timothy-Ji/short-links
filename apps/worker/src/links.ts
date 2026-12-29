@@ -11,3 +11,13 @@ export async function createLink(db: D1Database, slug: string, url: string): Pro
 export function getLink(db: D1Database, slug: string): Promise<string | null> {
   return db.prepare("SELECT url FROM links WHERE slug = ?").bind(slug).first<string>("url");
 }
+
+export type Link = { slug: string; url: string; createdAt: string };
+
+/** Returns all links, ordered by slug. */
+export async function listLinks(db: D1Database): Promise<Link[]> {
+  const { results } = await db
+    .prepare("SELECT slug, url, created_at AS createdAt FROM links ORDER BY slug")
+    .all<Link>();
+  return results;
+}
