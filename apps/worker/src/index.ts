@@ -1,7 +1,7 @@
 import { errorResponse } from "./errors";
 import { createLink, getLink, listLinks } from "./links";
 import { isReservedSlug } from "./reserved-slugs";
-import { isValidSlug, parseHttpUrl } from "./validation";
+import { parseHttpUrl, parseSlug } from "./validation";
 
 export default {
   async fetch(request, env): Promise<Response> {
@@ -25,8 +25,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
     return handleCreateLink(request, env);
   }
 
-  const slug = pathname.slice(1);
-  if (request.method === "GET" && isValidSlug(slug)) {
+  const slug = parseSlug(pathname.slice(1));
+  if (request.method === "GET" && slug) {
     return handleRedirect(slug, env);
   }
 
@@ -36,8 +36,8 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 async function handleCreateLink(request: Request, env: Env): Promise<Response> {
   const body = await request.json<{ slug?: unknown; url?: unknown } | null>().catch(() => null);
 
-  const slug = body?.slug;
-  if (!isValidSlug(slug)) {
+  const slug = parseSlug(body?.slug);
+  if (!slug) {
     return errorResponse("invalid_slug");
   }
   if (isReservedSlug(slug)) {

@@ -10,6 +10,7 @@ export function parseHttpUrl(value: unknown): string | null {
   return url && isHttp ? url.href : null;
 }
 
-export function isValidSlug(value: unknown): value is string {
-  return typeof value === "string" && SLUG_PATTERN.test(value);
+/** Returns the slug in lowercase, or null if it is not valid. */
+export function parseSlug(value: unknown): string | null {
+  return typeof value === "string" && SLUG_PATTERN.test(value) ? value.toLowerCase() : null;
 }
