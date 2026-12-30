@@ -1,5 +1,5 @@
 import { errorResponse } from "./errors";
-import { createLink, getLink, listLinks } from "./links";
+import { createLink, deleteLink, getLink, listLinks } from "./links";
 import { isReservedSlug } from "./reserved-slugs";
 import { parseHttpUrl, parseSlug } from "./validation";
 
@@ -23,6 +23,10 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
   if (request.method === "POST" && pathname === "/admin/api/links") {
     return handleCreateLink(request, env);
+  }
+
+  if (request.method === "DELETE" && pathname.startsWith("/admin/api/links/")) {
+    return handleDeleteLink(pathname.slice("/admin/api/links/".length), env);
   }
 
   const slug = parseSlug(pathname.slice(1));
@@ -56,6 +60,12 @@ async function handleCreateLink(request: Request, env: Env): Promise<Response> {
 
   const shortUrl = new URL(`/${slug}`, request.url).href;
   return Response.json({ shortUrl }, { status: 201 });
+}
+
+async function handleDeleteLink(rawSlug: string, env: Env): Promise<Response> {
+  const slug = parseSlug(rawSlug);
+  const deleted = slug !== null && (await deleteLink(env.SHORT_LINKS, slug));
+  return deleted ? new Response(null, { status: 204 }) : errorResponse("not_found");
 }
 
 async function handleRedirect(slug: string, env: Env): Promise<Response> {
