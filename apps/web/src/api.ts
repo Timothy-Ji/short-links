@@ -1,4 +1,10 @@
-export type Link = { slug: string; url: string; createdAt: string };
+export type Link = {
+  slug: string;
+  url: string;
+  createdAt: string;
+  clicks: number;
+  clicksLast30Days: number;
+};
 
 type ListLinksResponse = { links: Link[] };
 type CreateLinkResponse = { shortUrl: string };

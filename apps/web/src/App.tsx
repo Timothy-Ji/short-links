@@ -71,6 +71,9 @@ export function App() {
             <button type="button" aria-label={`Delete /${link.slug}`} onClick={() => handleDelete(link.slug)}>
               Delete
             </button>
+            <div>
+              Clicks: {link.clicksLast30Days} in the last 30 days, {link.clicks} total
+            </div>
           </li>
         ))}
       </ul>
