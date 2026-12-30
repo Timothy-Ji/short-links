@@ -26,6 +26,12 @@ export async function createLink(slug: string, url: string): Promise<string> {
   return shortUrl;
 }
 
+/** Deletes a link. Throws with a readable message on failure. */
+export async function deleteLink(slug: string): Promise<void> {
+  const response = await fetch(`/admin/api/links/${slug}`, { method: "DELETE" });
+  await throwIfError(response);
+}
+
 async function throwIfError(response: Response): Promise<void> {
   if (response.ok) return;
 

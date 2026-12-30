@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { createLink, listLinks, type Link } from "./api";
+import { createLink, deleteLink, listLinks, type Link } from "./api";
 import { ShortLink } from "./ShortLink";
 
 export function App() {
@@ -35,6 +35,19 @@ export function App() {
     }
   }
 
+  async function handleDelete(slug: string) {
+    if (!confirm(`Delete /${slug}?`)) return;
+
+    setShortUrl(null);
+    setError(null);
+    try {
+      await deleteLink(slug);
+      setLinks(await listLinks());
+    } catch (error) {
+      showError(error);
+    }
+  }
+
   return (
     <main>
       <h1>Short Links</h1>
@@ -54,7 +67,10 @@ export function App() {
       <ul>
         {links.map((link) => (
           <li key={link.slug}>
-            /{link.slug} → <a href={link.url}>{link.url}</a>
+            /{link.slug} → <a href={link.url}>{link.url}</a>{" "}
+            <button type="button" aria-label={`Delete /${link.slug}`} onClick={() => handleDelete(link.slug)}>
+              Delete
+            </button>
           </li>
         ))}
       </ul>
