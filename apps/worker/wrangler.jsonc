@@ -6,5 +6,5 @@
   // Serves the built frontend. Requests that match no file go to the Worker.
   "assets": { "directory": "../web/dist" },
   "d1_databases": [{ "binding": "SHORT_LINKS", "database_name": "short-links" }],
-  "vars": { "AUDIT_LOG_ENABLED": true }
+  "vars": { "AUDIT_LOG_ENABLED": true, "ANALYTICS_ENABLED": true }
 }

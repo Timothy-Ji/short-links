@@ -1,3 +1,4 @@
+import { recordClick } from "./analytics";
 import { recordAudit } from "./audit";
 import { errorResponse } from "./errors";
 import { createLink, deleteLink, getLink, listLinks } from "./links";
@@ -5,9 +6,9 @@ import { isReservedSlug } from "./reserved-slugs";
 import { parseHttpUrl, parseSlug } from "./validation";
 
 export default {
-  async fetch(request, env): Promise<Response> {
+  async fetch(request, env, ctx): Promise<Response> {
     try {
-      return await handleRequest(request, env);
+      return await handleRequest(request, env, ctx);
     } catch (error) {
       console.error(error);
       return errorResponse("internal_error");
@@ -15,7 +16,11 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
-async function handleRequest(request: Request, env: Env): Promise<Response> {
+async function handleRequest(
+  request: Request<unknown, IncomingRequestCfProperties>,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
   const { pathname } = new URL(request.url);
 
   if (request.method === "GET" && pathname === "/admin/api/links") {
@@ -32,7 +37,7 @@ async function handleRequest(request: Request, env: Env): Promise<Response> {
 
   const slug = parseSlug(pathname.slice(1));
   if (request.method === "GET" && slug) {
-    return handleRedirect(slug, env);
+    return handleRedirect(slug, request, env, ctx);
   }
 
   return errorResponse("not_found");
@@ -75,7 +80,17 @@ async function handleDeleteLink(rawSlug: string, env: Env): Promise<Response> {
   return new Response(null, { status: 204 });
 }
 
-async function handleRedirect(slug: string, env: Env): Promise<Response> {
+async function handleRedirect(
+  slug: string,
+  request: Request<unknown, IncomingRequestCfProperties>,
+  env: Env,
+  ctx: ExecutionContext,
+): Promise<Response> {
   const url = await getLink(env.SHORT_LINKS, slug);
-  return url ? Response.redirect(url, 302) : errorResponse("not_found");
+  if (!url) {
+    return errorResponse("not_found");
+  }
+  ctx.waitUntil(recordClick(request, env, slug));
+
+  return Response.redirect(url, 302);
 }
