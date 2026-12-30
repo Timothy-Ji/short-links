@@ -10,7 +10,18 @@ export async function recordClick(
   const referrer = URL.parse(request.headers.get("Referer") ?? "")?.hostname || null;
   const country = request.cf?.country ?? null;
 
-  await env.SHORT_LINKS.prepare("INSERT INTO clicks (slug, referrer, country) VALUES (?, ?, ?)")
-    .bind(slug, referrer, country)
-    .run();
+  const db = env.SHORT_LINKS;
+  // Counts are stored so that listing links doesn't read every click.
+  await db.batch([
+    db
+      .prepare("INSERT INTO clicks (slug, referrer, country) VALUES (?, ?, ?)")
+      .bind(slug, referrer, country),
+    db.prepare("UPDATE links SET clicks = clicks + 1 WHERE slug = ?").bind(slug),
+    db
+      .prepare(
+        `INSERT INTO daily_clicks (slug, day, clicks) VALUES (?, date('now'), 1)
+         ON CONFLICT DO UPDATE SET clicks = clicks + 1`,
+      )
+      .bind(slug),
+  ]);
 }

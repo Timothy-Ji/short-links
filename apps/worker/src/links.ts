@@ -12,12 +12,23 @@ export function getLink(db: D1Database, slug: string): Promise<string | null> {
   return db.prepare("SELECT url FROM links WHERE slug = ?").bind(slug).first<string>("url");
 }
 
-export type Link = { slug: string; url: string; createdAt: string };
+export type Link = {
+  slug: string;
+  url: string;
+  createdAt: string;
+  clicks: number;
+  clicksLast30Days: number;
+};
 
-/** Returns all links, ordered by slug. */
+/** Returns all links with their click counts, ordered by slug. */
 export async function listLinks(db: D1Database): Promise<Link[]> {
   const { results } = await db
-    .prepare("SELECT slug, url, created_at AS createdAt FROM links ORDER BY slug")
+    .prepare(
+      `SELECT slug, url, created_at AS createdAt, clicks,
+              (SELECT COALESCE(SUM(daily_clicks.clicks), 0) FROM daily_clicks
+               WHERE daily_clicks.slug = links.slug AND day > date('now', '-30 days')) AS clicksLast30Days
+       FROM links ORDER BY slug`,
+    )
     .all<Link>();
   return results;
 }
