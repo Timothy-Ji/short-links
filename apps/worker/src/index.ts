@@ -1,3 +1,4 @@
+import { recordAudit } from "./audit";
 import { errorResponse } from "./errors";
 import { createLink, deleteLink, getLink, listLinks } from "./links";
 import { isReservedSlug } from "./reserved-slugs";
@@ -57,6 +58,7 @@ async function handleCreateLink(request: Request, env: Env): Promise<Response> {
   if (!created) {
     return errorResponse("slug_taken");
   }
+  await recordAudit(env, "created", slug, url);
 
   const shortUrl = new URL(`/${slug}`, request.url).href;
   return Response.json({ shortUrl }, { status: 201 });
@@ -64,8 +66,13 @@ async function handleCreateLink(request: Request, env: Env): Promise<Response> {
 
 async function handleDeleteLink(rawSlug: string, env: Env): Promise<Response> {
   const slug = parseSlug(rawSlug);
-  const deleted = slug !== null && (await deleteLink(env.SHORT_LINKS, slug));
-  return deleted ? new Response(null, { status: 204 }) : errorResponse("not_found");
+  const url = slug && (await deleteLink(env.SHORT_LINKS, slug));
+  if (!url) {
+    return errorResponse("not_found");
+  }
+  await recordAudit(env, "deleted", slug, url);
+
+  return new Response(null, { status: 204 });
 }
 
 async function handleRedirect(slug: string, env: Env): Promise<Response> {

@@ -22,8 +22,7 @@ export async function listLinks(db: D1Database): Promise<Link[]> {
   return results;
 }
 
-/** Deletes the link. Returns false if there was none. */
-export async function deleteLink(db: D1Database, slug: string): Promise<boolean> {
-  const { meta } = await db.prepare("DELETE FROM links WHERE slug = ?").bind(slug).run();
-  return meta.changes === 1;
+/** Deletes the link and returns its URL, or null if there was none. */
+export function deleteLink(db: D1Database, slug: string): Promise<string | null> {
+  return db.prepare("DELETE FROM links WHERE slug = ? RETURNING url").bind(slug).first<string>("url");
 }
