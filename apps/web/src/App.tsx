@@ -48,7 +48,7 @@ export function App() {
     setError(null);
     setIsSaving(true);
     try {
-      await createLink(String(data.get("slug")), String(data.get("url")));
+      await createLink(String(data.get("slug")), String(data.get("url")), String(data.get("note")));
       form.reset();
       setLinks(await listLinks());
     } catch (error) {
@@ -82,6 +82,10 @@ export function App() {
           Slug
           <input name="slug" placeholder="my-link" autoCapitalize="none" autoComplete="off" required />
         </label>
+        <label>
+          Note (optional)
+          <input name="note" placeholder="What it's for" maxLength={200} autoComplete="off" />
+        </label>
         <button disabled={isSaving}>{isSaving ? "Creating…" : "Create link"}</button>
       </form>
       {error && <p role="alert">{error}</p>}
@@ -102,7 +106,10 @@ export function App() {
           <tbody>
             {sortLinks(links, sortKey, isDescending).map((link) => (
               <tr key={link.slug}>
-                <td>/{link.slug}</td>
+                <td>
+                  /{link.slug}
+                  {link.note && <small>{link.note}</small>}
+                </td>
                 <td>
                   <a href={link.url} title={link.url}>{link.url}</a>
                 </td>
