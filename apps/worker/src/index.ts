@@ -35,7 +35,8 @@ async function handleRequest(
     return handleDeleteLink(pathname.slice("/admin/api/links/".length), env);
   }
 
-  const slug = parseSlug(pathname.slice(1));
+  // The root path opens the link named "index", if there is one.
+  const slug = parseSlug(pathname.slice(1) || "index");
   if (request.method === "GET" && slug) {
     return handleRedirect(slug, request, env, ctx);
   }
