@@ -4,6 +4,11 @@ A small link shortener for one person, running on Cloudflare Workers. You choose
 
 The link with the slug `index` is where your root address goes.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/admin-dark.png">
+  <img alt="The admin page, with a form for creating a link above a table of links and their click counts" src="docs/admin-light.png">
+</picture>
+
 ## Development
 
 - `apps/worker`: Cloudflare Worker (API, and serves the built frontend)
