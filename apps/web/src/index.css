@@ -11,6 +11,8 @@ main {
 
 form {
   display: grid;
+  grid-template-columns: 1fr 14rem auto;
+  align-items: end;
   gap: 1rem;
 }
 
@@ -23,6 +25,17 @@ input,
 button {
   padding: 0.5rem;
   font: inherit;
+}
+
+form button {
+  border: 2px solid transparent;
+  border-radius: 3px;
+  background: light-dark(#2c774c, #ceeddb);
+  color: light-dark(white, black);
+}
+
+form button:disabled {
+  opacity: 0.6;
 }
 
 table {
@@ -79,8 +92,12 @@ td a {
   white-space: nowrap;
 }
 
-/* On phones, the URL and buttons move to a second line in each row. */
+/* On phones, the form stacks, and the URL and buttons move to a second line in each row. */
 @media (max-width: 40rem) {
+  form {
+    grid-template-columns: 1fr;
+  }
+
   tr {
     display: grid;
     grid-template-columns: 1fr 5rem 5rem;
