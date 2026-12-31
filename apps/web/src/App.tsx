@@ -2,8 +2,27 @@ import { useEffect, useState, type FormEvent } from "react";
 import { createLink, deleteLink, listLinks, type Link } from "./api";
 import { CopyButton } from "./CopyButton";
 
+const columns = [
+  { key: "slug", label: "Slug" },
+  { key: "url", label: "URL" },
+  { key: "clicksLast30Days", label: "30-day clicks" },
+  { key: "clicks", label: "Total clicks" },
+] as const;
+
+type SortKey = (typeof columns)[number]["key"];
+
+function sortLinks(links: Link[], key: SortKey, isDescending: boolean): Link[] {
+  const direction = isDescending ? -1 : 1;
+  return [...links].sort((a, b) => {
+    if (a[key] === b[key]) return 0;
+    return a[key] < b[key] ? -direction : direction;
+  });
+}
+
 export function App() {
   const [links, setLinks] = useState<Link[]>([]);
+  const [sortKey, setSortKey] = useState<SortKey>("slug");
+  const [isDescending, setIsDescending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -13,6 +32,12 @@ export function App() {
 
   function showError(error: unknown) {
     setError(error instanceof Error ? error.message : "Something went wrong");
+  }
+
+  function handleSort(key: SortKey) {
+    const isCount = key === "clicks" || key === "clicksLast30Days";
+    setSortKey(key);
+    setIsDescending(key === sortKey ? !isDescending : isCount);
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -64,15 +89,18 @@ export function App() {
         <table>
           <thead>
             <tr>
-              <th>Slug</th>
-              <th>URL</th>
-              <th>30-day clicks</th>
-              <th>Total clicks</th>
+              {columns.map(({ key, label }) => (
+                <th key={key} aria-sort={key !== sortKey ? undefined : isDescending ? "descending" : "ascending"}>
+                  <button type="button" onClick={() => handleSort(key)}>
+                    {label}
+                  </button>
+                </th>
+              ))}
               <th>Actions</th>
             </tr>
           </thead>
           <tbody>
-            {links.map((link) => (
+            {sortLinks(links, sortKey, isDescending).map((link) => (
               <tr key={link.slug}>
                 <td>/{link.slug}</td>
                 <td>
