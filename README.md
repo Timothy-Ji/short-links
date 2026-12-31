@@ -7,9 +7,34 @@
 npm install
 npm run dev        # web on http://localhost:5173/admin, worker on http://localhost:8787
 npm run typecheck
-npm run deploy     # needs `npx wrangler login` first
 ```
 
 Links are stored in D1. `npm run dev` applies new files in `apps/worker/migrations` to the local database.
 
 In dev, Vite proxies `/admin/api/*` to the Worker. In production, one Worker serves both.
+
+## Going live
+
+1. Log in, create the database, and deploy:
+
+   ```bash
+   npx wrangler login
+   npx wrangler d1 create short-links   # ignore the config it suggests
+   npm run deploy
+   ```
+
+2. In the Cloudflare dashboard, go to **Zero Trust > Access controls > Applications** and create a self-hosted application. Add your hostname with the path `admin`, and a policy that allows only your email. This covers the page and its API.
+
+3. In **Workers & Pages > short-links > Settings > Domains & Routes**, add the same hostname as a **Custom Domain**.
+
+4. Check that the API is protected. This should redirect to a `cloudflareaccess.com` login page:
+
+   ```bash
+   curl -i https://<your-hostname>/admin/api/links
+   ```
+
+   If it prints `{"links":...}` instead, anyone can edit your links. Remove the custom domain and fix step 2.
+
+## Updating
+
+Run `npm run deploy`. It applies any new database migrations first.
