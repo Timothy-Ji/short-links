@@ -1,10 +1,9 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createLink, deleteLink, listLinks, type Link } from "./api";
-import { ShortLink } from "./ShortLink";
+import { CopyButton } from "./CopyButton";
 
 export function App() {
   const [links, setLinks] = useState<Link[]>([]);
-  const [shortUrl, setShortUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
 
@@ -21,11 +20,10 @@ export function App() {
     const form = event.currentTarget;
     const data = new FormData(form);
 
-    setShortUrl(null);
     setError(null);
     setIsSaving(true);
     try {
-      setShortUrl(await createLink(String(data.get("slug")), String(data.get("url"))));
+      await createLink(String(data.get("slug")), String(data.get("url")));
       form.reset();
       setLinks(await listLinks());
     } catch (error) {
@@ -38,7 +36,6 @@ export function App() {
   async function handleDelete(slug: string) {
     if (!confirm(`Delete /${slug}?`)) return;
 
-    setShortUrl(null);
     setError(null);
     try {
       await deleteLink(slug);
@@ -63,7 +60,6 @@ export function App() {
         <button disabled={isSaving}>{isSaving ? "Creating…" : "Create link"}</button>
       </form>
       {error && <p role="alert">{error}</p>}
-      {shortUrl && <ShortLink key={shortUrl} url={shortUrl} />}
       <ul>
         {links.map((link) => (
           <li key={link.slug}>
@@ -74,6 +70,7 @@ export function App() {
                 Clicks: {link.clicksLast30Days} in the last 30 days, {link.clicks} total
               </small>
             </div>
+            <CopyButton slug={link.slug} />
             <button type="button" aria-label={`Delete /${link.slug}`} onClick={() => handleDelete(link.slug)}>
               Delete
             </button>

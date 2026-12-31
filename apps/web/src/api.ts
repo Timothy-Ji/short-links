@@ -7,7 +7,6 @@ export type Link = {
 };
 
 type ListLinksResponse = { links: Link[] };
-type CreateLinkResponse = { shortUrl: string };
 type ErrorResponse = { error: { code: string; message: string } };
 
 /** Returns all links. Throws with a readable message on failure. */
@@ -19,17 +18,14 @@ export async function listLinks(): Promise<Link[]> {
   return links;
 }
 
-/** Creates a short link and returns its URL. Throws with a readable message on failure. */
-export async function createLink(slug: string, url: string): Promise<string> {
+/** Creates a short link. Throws with a readable message on failure. */
+export async function createLink(slug: string, url: string): Promise<void> {
   const response = await fetch("/admin/api/links", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ slug, url }),
   });
   await throwIfError(response);
-
-  const { shortUrl }: CreateLinkResponse = await response.json();
-  return shortUrl;
 }
 
 /** Deletes a link. Throws with a readable message on failure. */
