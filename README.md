@@ -65,3 +65,7 @@ The admin page only uses this API, so you can replace it with your own.
 | `DELETE /admin/api/links/:slug` | | `204` |
 
 Errors look like `{ "error": { "code": "slug_taken", "message": "Slug is already taken" } }`.
+
+## License
+
+[MIT](LICENSE)
