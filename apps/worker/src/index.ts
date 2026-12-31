@@ -3,7 +3,7 @@ import { recordAudit } from "./audit";
 import { errorResponse } from "./errors";
 import { createLink, deleteLink, getLink, listLinks } from "./links";
 import { isReservedSlug } from "./reserved-slugs";
-import { parseHttpUrl, parseSlug } from "./validation";
+import { parseHttpUrl, parseNote, parseSlug } from "./validation";
 
 export default {
   async fetch(request, env, ctx): Promise<Response> {
@@ -45,7 +45,7 @@ async function handleRequest(
 }
 
 async function handleCreateLink(request: Request, env: Env): Promise<Response> {
-  const body = await request.json<{ slug?: unknown; url?: unknown } | null>().catch(() => null);
+  const body = await request.json<{ slug?: unknown; url?: unknown; note?: unknown } | null>().catch(() => null);
 
   const slug = parseSlug(body?.slug);
   if (!slug) {
@@ -60,7 +60,12 @@ async function handleCreateLink(request: Request, env: Env): Promise<Response> {
     return errorResponse("invalid_url");
   }
 
-  const created = await createLink(env.SHORT_LINKS, slug, url);
+  const note = parseNote(body?.note);
+  if (note === null) {
+    return errorResponse("invalid_note");
+  }
+
+  const created = await createLink(env.SHORT_LINKS, slug, url, note);
   if (!created) {
     return errorResponse("slug_taken");
   }

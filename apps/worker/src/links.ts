@@ -1,8 +1,8 @@
-/** Stores the URL under the slug. Returns false if the slug is already taken. */
-export async function createLink(db: D1Database, slug: string, url: string): Promise<boolean> {
+/** Stores the URL and note under the slug. Returns false if the slug is already taken. */
+export async function createLink(db: D1Database, slug: string, url: string, note: string): Promise<boolean> {
   const { meta } = await db
-    .prepare("INSERT INTO links (slug, url) VALUES (?, ?) ON CONFLICT DO NOTHING")
-    .bind(slug, url)
+    .prepare("INSERT INTO links (slug, url, note) VALUES (?, ?, ?) ON CONFLICT DO NOTHING")
+    .bind(slug, url, note)
     .run();
   return meta.changes === 1;
 }
@@ -15,6 +15,7 @@ export function getLink(db: D1Database, slug: string): Promise<string | null> {
 export type Link = {
   slug: string;
   url: string;
+  note: string;
   createdAt: string;
   clicks: number;
   clicksLast30Days: number;
@@ -24,7 +25,7 @@ export type Link = {
 export async function listLinks(db: D1Database): Promise<Link[]> {
   const { results } = await db
     .prepare(
-      `SELECT slug, url, created_at AS createdAt, clicks,
+      `SELECT slug, url, note, created_at AS createdAt, clicks,
               (SELECT COALESCE(SUM(daily_clicks.clicks), 0) FROM daily_clicks
                WHERE daily_clicks.slug = links.slug AND day > date('now', '-30 days')) AS clicksLast30Days
        FROM links ORDER BY slug`,
