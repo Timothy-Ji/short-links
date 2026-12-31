@@ -67,13 +67,16 @@ export function App() {
       <ul>
         {links.map((link) => (
           <li key={link.slug}>
-            /{link.slug} → <a href={link.url}>{link.url}</a>{" "}
+            <div>
+              /{link.slug} → <a href={link.url}>{link.url}</a>
+              <br />
+              <small>
+                Clicks: {link.clicksLast30Days} in the last 30 days, {link.clicks} total
+              </small>
+            </div>
             <button type="button" aria-label={`Delete /${link.slug}`} onClick={() => handleDelete(link.slug)}>
               Delete
             </button>
-            <div>
-              Clicks: {link.clicksLast30Days} in the last 30 days, {link.clicks} total
-            </div>
           </li>
         ))}
       </ul>
