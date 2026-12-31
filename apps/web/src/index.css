@@ -4,7 +4,7 @@
 }
 
 main {
-  max-width: 40rem;
+  max-width: 60rem;
   margin: 4rem auto;
   padding: 0 1rem;
 }
@@ -25,28 +25,72 @@ button {
   font: inherit;
 }
 
-ul {
-  padding: 0;
-  list-style: none;
+table {
+  width: 100%;
+  margin-top: 2rem;
+  table-layout: fixed;
+  border-collapse: collapse;
 }
 
-li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 0;
-  border-top: 1px solid gray;
-}
-
-li div {
-  flex: 1;
+th,
+td {
+  padding: 0.75rem 0.5rem 0.75rem 0;
+  border-bottom: 1px solid gray;
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
-small {
-  color: light-dark(#595959, #a6a6a6);
+th:nth-child(1) {
+  width: 20%;
 }
 
-li a {
+th:nth-child(3),
+th:nth-child(4) {
+  width: 7rem;
+}
+
+th:nth-child(5) {
+  width: 10rem;
+}
+
+td a {
+  display: block;
+  overflow: hidden;
   color: light-dark(#2c774c, #ceeddb);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* On phones, the URL and buttons move to a second line in each row. */
+@media (max-width: 40rem) {
+  tr {
+    display: grid;
+    grid-template-columns: 1fr 5rem 5rem;
+    align-items: center;
+    border-bottom: 1px solid gray;
+  }
+
+  th,
+  td {
+    border: 0;
+  }
+
+  th:nth-child(n) {
+    width: auto;
+  }
+
+  th:nth-child(2),
+  th:nth-child(5) {
+    display: none;
+  }
+
+  td:nth-child(2) {
+    order: 1;
+    min-width: 0;
+  }
+
+  td:nth-child(5) {
+    order: 1;
+    grid-column: span 2;
+  }
 }

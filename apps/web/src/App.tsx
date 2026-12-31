@@ -60,23 +60,37 @@ export function App() {
         <button disabled={isSaving}>{isSaving ? "Creating…" : "Create link"}</button>
       </form>
       {error && <p role="alert">{error}</p>}
-      <ul>
-        {links.map((link) => (
-          <li key={link.slug}>
-            <div>
-              /{link.slug} → <a href={link.url}>{link.url}</a>
-              <br />
-              <small>
-                Clicks: {link.clicksLast30Days} in the last 30 days, {link.clicks} total
-              </small>
-            </div>
-            <CopyButton slug={link.slug} />
-            <button type="button" aria-label={`Delete /${link.slug}`} onClick={() => handleDelete(link.slug)}>
-              Delete
-            </button>
-          </li>
-        ))}
-      </ul>
+      {links.length > 0 && (
+        <table>
+          <thead>
+            <tr>
+              <th>Slug</th>
+              <th>URL</th>
+              <th>30-day clicks</th>
+              <th>Total clicks</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {links.map((link) => (
+              <tr key={link.slug}>
+                <td>/{link.slug}</td>
+                <td>
+                  <a href={link.url} title={link.url}>{link.url}</a>
+                </td>
+                <td>{link.clicksLast30Days}</td>
+                <td>{link.clicks}</td>
+                <td>
+                  <CopyButton slug={link.slug} />{" "}
+                  <button type="button" aria-label={`Delete /${link.slug}`} onClick={() => handleDelete(link.slug)}>
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </main>
   );
 }
